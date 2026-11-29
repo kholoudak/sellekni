@@ -15,10 +15,7 @@ Sellekni (سلكني) est une plateforme web permettant de trouver des professio
 ## Technologies
 
 - Frontend : React.js, Vite, Tailwind CSS
-- Backend : Node.js, Express.js
-- Base de données : MySQL
-- API : REST, JSON
-- Sécurité : JWT, bcrypt
+- Backend : Python, Django, Django REST Framework
 - Outils : Git, GitHub, Visual Studio Code, Postman
 
 ## Architecture
