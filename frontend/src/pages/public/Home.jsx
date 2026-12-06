@@ -79,11 +79,11 @@ function CategoryIcon({ type }) {
   }
 }
 
-// Carte métier avec hover et focus
+// Carte métier cliquable
 function CategoryCard({ type, title, description, wide = false }) {
   return (
-    <div
-      tabIndex={0}
+    <Link
+      to={`/recherche?category=${encodeURIComponent(title)}`}
       className={`group flex cursor-pointer rounded-2xl border border-[#E5EAF2] bg-white p-2 transition-all duration-200 ease-in-out hover:-translate-y-1 hover:border-[#FF8248] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8248] focus-visible:ring-offset-2 ${
         wide
           ? 'flex-row items-center gap-3 sm:col-span-2'
@@ -108,7 +108,7 @@ function CategoryCard({ type, title, description, wide = false }) {
           {description}
         </p>
       </div>
-    </div>
+    </Link>
   )
 }
 

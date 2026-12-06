@@ -61,6 +61,9 @@ function Navbar() {
 
         </div>
       </nav>
+
+      {/* Ligne fine sous la Navbar */}
+      <div className="h-px w-full bg-[#E8EBF1]" />
     </header>
   )
 }
