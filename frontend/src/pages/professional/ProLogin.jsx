@@ -1,109 +1,120 @@
 
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-function ProLogin() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-   const navigate = useNavigate();
-  const handleSubmit = (e) => {
-    e.preventDefault();
-      navigate("/pro/fiche");
-    console.log("Email :", email);
-    console.log("Mot de passe :", password);
+import { useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import Navbar from '../../components/layout/Navbar'
+import Footer from '../../components/layout/Footer'
 
-    // La connexion sera reliée au backend plus tard.
-  };
+function ProLogin() {
+  const navigate = useNavigate()
+
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+
+    // Connexion temporaire en attendant le backend
+    navigate('/pro/fiche')
+  }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-white">
+      <Navbar />
 
-      {/* Contenu principal */}
-      <main className="w-full max-w-[1200px] mx-auto px-6 sm:px-[52px] pt-7 pb-9 flex-1">
+      <main className="flex flex-1 flex-col px-6 py-12">
+        <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center">
 
-        {/* Petit trait orange */}
-        <div className="w-5 h-[3px] rounded-full bg-[#FB8744] mb-2"></div>
+          <div className="mb-3 h-1 w-10 rounded-full bg-[#FF8248]" />
 
-        {/* Titre */}
-        <h1 className="text-[20px] font-bold text-[#0B1B3C] tracking-tight">
-          Espace professionnel
-        </h1>
+          <h1 className="mb-3 text-3xl font-extrabold text-[#101D3A] md:text-4xl">
+            Espace professionnel
+          </h1>
 
-        <p className="text-[9px] text-[#56627F] mt-2 mb-2">
-          Connectez-vous pour gérer votre fiche.
-        </p>
+          <p className="mb-10 text-sm text-[#68738A] md:text-base">
+            Connectez-vous pour gérer votre fiche professionnelle.
+          </p>
 
-        {/* Formulaire de connexion */}
-        <form
-          onSubmit={handleSubmit}
-          className="w-full max-w-[210px] border border-[#E1E6F2] rounded-[14px] p-[11px]"
-        >
+          <div className="w-full rounded-2xl border border-[#E5EAF2] bg-white p-7 shadow-sm md:p-10">
 
-          {/* Email */}
-          <div className="mb-3">
-            <label
-              htmlFor="email"
-              className="block text-[8px] text-[#56627F] mb-1"
-            >
-              E-mail
-            </label>
+            <h2 className="mb-2 text-xl font-bold text-[#101D3A]">
+              Connexion
+            </h2>
 
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full h-[25px] px-2 border border-[#E1E6F2] rounded-[8px] outline-none text-[10px] text-[#0B1B3C] focus:border-[#FB8744]"
-            />
+            <p className="mb-8 text-sm text-[#68738A]">
+              Veuillez saisir vos identifiants pour accéder à votre espace.
+            </p>
+
+            <form onSubmit={handleSubmit}>
+
+              {/* E-mail */}
+              <div className="mb-6">
+                <label
+                  htmlFor="email"
+                  className="mb-2 block text-sm font-semibold text-[#101D3A]"
+                >
+                  E-mail
+                </label>
+
+                <input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Saisir votre adresse e-mail"
+                  required
+                  className="w-full rounded-xl border border-[#E5EAF2] px-4 py-3 text-sm outline-none transition focus:border-[#FF8248] focus:ring-2 focus:ring-[#FF8248]/20"
+                />
+              </div>
+
+              {/* Mot de passe */}
+              <div>
+                <label
+                  htmlFor="password"
+                  className="mb-2 block text-sm font-semibold text-[#101D3A]"
+                >
+                  Mot de passe
+                </label>
+
+                <input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Saisir votre mot de passe"
+                  required
+                  minLength={6}
+                  className="w-full rounded-xl border border-[#E5EAF2] px-4 py-3 text-sm outline-none transition focus:border-[#FF8248] focus:ring-2 focus:ring-[#FF8248]/20"
+                />
+              </div>
+
+              {/* Bouton connexion */}
+              <button
+                type="submit"
+                className="mt-6 w-full rounded-xl bg-[#FF8248] px-6 py-3 text-sm font-bold text-[#101D3A] transition hover:bg-[#F36F32]"
+              >
+                Se connecter
+              </button>
+
+              {/* Inscription */}
+              <div className="mt-6 text-center text-sm text-[#68738A]">
+                Pas encore de compte ?
+                {' '}
+                <Link
+                  to="/pro/inscription"
+                  className="font-bold text-[#FF8248] transition hover:underline"
+                >
+                  Créer un compte
+                </Link>
+              </div>
+
+            </form>
           </div>
-
-          {/* Mot de passe */}
-          <div className="mb-2">
-            <label
-              htmlFor="password"
-              className="block text-[8px] text-[#56627F] mb-1"
-            >
-              Mot de passe (6 caractères minimum)
-            </label>
-
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={6}
-              className="w-full h-[25px] px-2 border border-[#E1E6F2] rounded-[8px] outline-none text-[10px] text-[#0B1B3C] focus:border-[#FB8744]"
-            />
-          </div>
-
-          {/* Bouton connexion */}
-          
-<button
-  type="submit"
-  className="bg-[#FB8744] hover:bg-[#ed7534] text-[#0B1B3C] font-bold text-[9px] px-4 h-[25px] rounded-full transition-all duration-200 ease-in-out hover:scale-105 hover:shadow-md active:scale-95"
->
-  Se connecter
-</button>
-
-
-          {/* Inscription */}
-          <div className="mt-2">
-            <Link
-              to="/pro/inscription"
-              className="inline-block border border-[#E1E6F2] rounded-full px-3 py-[5px] text-[8px] font-semibold text-[#0B1B3C] hover:bg-[#F4F5F8] transition-colors"
-            >
-              Pas encore de compte ? Inscription
-            </Link>
-          </div>
-
-        </form>
+        </div>
       </main>
 
-     
-
+      <Footer />
     </div>
-  );
+  )
 }
 
-export default ProLogin;
+export default ProLogin
