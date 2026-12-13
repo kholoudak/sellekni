@@ -11,11 +11,22 @@ function ProLogin() {
   const [password, setPassword] = useState('')
 
   const handleSubmit = (e) => {
-    e.preventDefault()
+  e.preventDefault()
 
-    // Connexion temporaire en attendant le backend
-    navigate('/pro/fiche')
+  const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/
+
+  if (!gmailRegex.test(email.trim())) {
+    alert('Veuillez saisir une adresse Gmail valide.')
+    return
   }
+
+  if (password.length < 6) {
+    alert('Le mot de passe doit contenir au moins 6 caractères.')
+    return
+  }
+
+  navigate('/pro/fiche')
+}
 
   return (
     <div className="flex min-h-screen flex-col bg-white">
