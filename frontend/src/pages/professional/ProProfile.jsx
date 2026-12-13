@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-
 const wilayas = [
   "01 - Adrar",
   "02 - Chlef",
@@ -74,10 +73,6 @@ const wilayas = [
   "68 - Bou Saâda",
   "69 - El Abiodh Sidi Cheikh"
 ];
-
-
-
-
 
 function ProProfile() {
   const navigate = useNavigate();
@@ -192,30 +187,28 @@ function ProProfile() {
             </select>
           </div>
 
-          {/* Ville */}
-          
-<div>
-  <label className="block mb-2 font-medium">
-    Wilaya *
-  </label>
+          {/* Wilaya */}
+          <div>
+            <label className="block mb-2 font-medium text-[#0B1B3C]">
+              Wilaya *
+            </label>
 
-  <select
-    name="ville"
-    value={form.ville}
-    onChange={handleChange}
-    required
-    className="w-full border border-gray-300 rounded-lg p-3"
-  >
-    <option value="">Choisir votre wilaya</option>
+            <select
+              name="ville"
+              value={form.ville}
+              onChange={handleChange}
+              required
+              className="w-full border border-gray-300 rounded-lg p-3"
+            >
+              <option value="">Choisir votre wilaya</option>
 
-    {wilayas.map((wilaya) => (
-      <option key={wilaya} value={wilaya}>
-        {wilaya}
-      </option>
-    ))}
-  </select>
-</div>
-
+              {wilayas.map((wilaya) => (
+                <option key={wilaya} value={wilaya}>
+                  {wilaya}
+                </option>
+              ))}
+            </select>
+          </div>
 
           {/* Budget */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -254,57 +247,49 @@ function ProProfile() {
 
           {/* Expérience et téléphone */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-  <label className="block text-sm font-semibold text-[#0B1B3C] mb-2">
-    Téléphone *
-  </label>
 
-  <input
-    type="tel"
-    name="telephone"
-    value={form.telephone}
-    onChange={handleChange}
-    placeholder="0551234567"
-    required
-    maxLength={10}
-    pattern="^(05|06|07)[0-9]{8}$"
-    title="Entrez un numéro algérien valide : 10 chiffres commençant par 05, 06 ou 07."
-    className="w-full border border-gray-300 rounded-lg p-3"
-  />
-
-  <p className="text-sm text-gray-500 mt-1">
-    Format : 05, 06 ou 07 suivi de 8 chiffres.
-  </p>
-</div>
-
+            {/* Téléphone */}
             <div>
               <label className="block text-sm font-semibold text-[#0B1B3C] mb-2">
-                Téléphone
+                Téléphone *
               </label>
 
-              <div>
-  <label className="block mb-2 font-medium">
-    Téléphone *
-  </label>
+              <input
+                type="tel"
+                name="telephone"
+                value={form.telephone}
+                onChange={handleChange}
+                placeholder="0551234567"
+                required
+                maxLength={10}
+                pattern="^(05|06|07)[0-9]{8}$"
+                title="Entrez un numéro algérien valide : 10 chiffres commençant par 05, 06 ou 07."
+                className="w-full border border-[#E1E6F2] rounded-lg p-3 outline-none focus:border-[#FB8744]"
+              />
 
-  <input
-    type="tel"
-    name="telephone"
-    value={form.telephone}
-    onChange={handleChange}
-    placeholder="0551234567"
-    required
-    maxLength={10}
-    pattern="^(05|06|07)[0-9]{8}$"
-    title="Entrez un numéro algérien valide : 10 chiffres commençant par 05, 06 ou 07."
-    className="w-full border border-gray-300 rounded-lg p-3"
-  />
-
-  <p className="text-sm text-gray-500 mt-1">
-    Format : 05, 06 ou 07 suivi de 8 chiffres.
-  </p>
-</div>
+              <p className="text-sm text-gray-500 mt-1">
+                Format : 05, 06 ou 07 suivi de 8 chiffres.
+              </p>
             </div>
+
+            {/* Expérience */}
+            <div>
+              <label className="block text-sm font-semibold text-[#0B1B3C] mb-2">
+                Années d'expérience *
+              </label>
+
+              <input
+                type="number"
+                name="experience"
+                value={form.experience}
+                onChange={handleChange}
+                placeholder="Ex : 5"
+                min="0"
+                required
+                className="w-full border border-[#E1E6F2] rounded-lg p-3 outline-none focus:border-[#FB8744]"
+              />
+            </div>
+
           </div>
 
           {/* Présentation */}
