@@ -1,175 +1,208 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import Navbar from '../../components/layout/Navbar'
 import Footer from '../../components/layout/Footer'
+import directoryApi from '../../services/directoryApi'
 import './Professional.css'
 
-const professionals = [
-  {
-    id: 1,
-    name: 'Karim Benali',
-    initials: 'KB',
-    job: 'Plomberie',
-    city: 'Alger',
-    experience: 12,
-    price: 1500,
-    phone: '0550123456',
-    description: 'Plombier expérimenté, intervient rapidement sur Alger-Centre et la banlieue est.',
-    available: true,
-  },
-  {
-    id: 2,
-    name: 'Yacine Merabet',
-    initials: 'YM',
-    job: 'Plomberie',
-    city: 'Oran',
-    experience: 8,
-    price: 1200,
-    phone: '0550123457',
-    description: 'Plombier spécialisé dans les installations et réparations sanitaires à Oran.',
-    available: false,
-  },
-  {
-    id: 3,
-    name: 'Samir Haddad',
-    initials: 'SH',
-    job: 'Électricité',
-    city: 'Alger',
-    experience: 16,
-    price: 2000,
-    phone: '0550123458',
-    description: 'Électricien expérimenté, spécialisé dans les installations et dépannages électriques.',
-    available: true,
-  },
-  {
-    id: 4,
-    name: 'Nadia Cherif',
-    initials: 'NC',
-    job: 'Électricité',
-    city: 'Constantine',
-    experience: 5,
-    price: 1800,
-    phone: '0550123459',
-    description: 'Électricienne proposant des services d’installation et de réparation à Constantine.',
-    available: true,
-  },
-  {
-    id: 5,
-    name: 'Amine Boudiaf',
-    initials: 'AB',
-    job: 'Mécanique',
-    city: 'Blida',
-    experience: 10,
-    price: 2500,
-    phone: '0550123460',
-    description: 'Mécanicien automobile spécialisé dans l’entretien et la réparation des véhicules.',
-    available: true,
-  },
-  {
-    id: 6,
-    name: 'Lilia Touati',
-    initials: 'LT',
-    job: 'Mécanique',
-    city: 'Boumerdès',
-    experience: 7,
-    price: 3000,
-    phone: '0550123461',
-    description: 'Mécanicienne proposant des prestations d’entretien et de diagnostic automobile.',
-    available: false,
-  },
-  {
-    id: 7,
-    name: 'Rachid Mansouri',
-    initials: 'RM',
-    job: 'Serrurerie',
-    city: 'Alger',
-    experience: 10,
-    price: 2800,
-    phone: '0550123462',
-    description: 'Serrurier spécialisé dans les ouvertures de portes et les changements de serrures.',
-    available: true,
-  },
-  {
-    id: 8,
-    name: 'Sofiane Kaci',
-    initials: 'SK',
-    job: 'Serrurerie',
-    city: 'Annaba',
-    experience: 6,
-    price: 1500,
-    phone: '0550123463',
-    description: 'Serrurier proposant des services de dépannage et d’installation à Annaba.',
-    available: true,
-  },
-  {
-    id: 9,
-    name: 'Meriem Slimani',
-    initials: 'MS',
-    job: 'Chauffage & clim',
-    city: 'Sétif',
-    experience: 11,
-    price: 3000,
-    phone: '0550123464',
-    description: 'Spécialiste en chauffage et climatisation, entretien et dépannage.',
-    available: false,
-  },
-  {
-    id: 10,
-    name: 'Walid Zerrouki',
-    initials: 'WZ',
-    job: 'Chauffage & clim',
-    city: 'Tizi-Ouzou',
-    experience: 13,
-    price: 3500,
-    phone: '0550123465',
-    description: 'Technicien expérimenté en installation et maintenance de chauffage et climatisation.',
-    available: true,
-  },
-  {
-    id: 11,
-    name: 'Anis Belkacem',
-    initials: 'AB',
-    job: 'Réparations générales',
-    city: 'Béjaïa',
-    experience: 9,
-    price: 1900,
-    phone: '0550123466',
-    description: 'Professionnel polyvalent pour différents travaux de réparation et d’entretien.',
-    available: true,
-  },
-  {
-    id: 12,
-    name: 'Houda Rahmani',
-    initials: 'HR',
-    job: 'Réparations générales',
-    city: 'Blida',
-    experience: 5,
-    price: 1200,
-    phone: '0550123467',
-    description: 'Professionnelle polyvalente proposant des prestations de réparation à Blida.',
-    available: true,
-  },
-]
+function getInitials(name = '') {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() || '')
+    .join('')
+}
 
 function Professional() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const professional = professionals.find(
-    (pro) => pro.id === Number(id)
-  )
+  const [professional, setProfessional] = useState(null)
+  const [categoryName, setCategoryName] = useState('Métier non renseigné')
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   const [rating, setRating] = useState('5')
   const [reviewText, setReviewText] = useState('')
   const [reviews, setReviews] = useState([])
+  const [reviewsLoading, setReviewsLoading] = useState(false)
+  const [publishing, setPublishing] = useState(false)
+  const [reviewError, setReviewError] = useState('')
+  const [reviewSuccess, setReviewSuccess] = useState('')
 
-  if (!professional) {
+  // Charger les informations du professionnel
+  useEffect(() => {
+    const loadProfessional = async () => {
+      setLoading(true)
+      setError('')
+      setProfessional(null)
+
+      try {
+        const [professionalResponse, categoriesResponse] =
+          await Promise.all([
+            directoryApi.get(`/api/directory/professionals/${id}/`),
+            directoryApi.get('/api/directory/categories/'),
+          ])
+
+        const data = professionalResponse.data
+        const categoriesData = categoriesResponse.data
+
+        const categories = Array.isArray(categoriesData)
+          ? categoriesData
+          : categoriesData.results || []
+
+        const category = categories.find(
+          (item) => item.id === data.category_id
+        )
+
+        setProfessional(data)
+        setCategoryName(category?.name || 'Métier non renseigné')
+      } catch (err) {
+        console.error('Erreur chargement professionnel :', err)
+
+        if (err.response?.status === 404) {
+          setError(
+            "Ce professionnel est introuvable ou n'est plus disponible."
+          )
+        } else {
+          setError(
+            'Impossible de charger cette fiche. Vérifiez votre connexion.'
+          )
+        }
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    if (id) {
+      loadProfessional()
+    }
+  }, [id])
+
+  // Charger les avis depuis le backend
+  const loadReviews = async () => {
+    setReviewsLoading(true)
+
+    try {
+      const response = await directoryApi.get(
+        `/api/directory/professionals/${id}/reviews/`
+      )
+
+      const data = response.data
+      setReviews(Array.isArray(data) ? data : data.results || [])
+      setReviewError('')
+    } catch (err) {
+      console.error('Erreur chargement des avis :', err)
+      setReviewError('Impossible de charger les avis.')
+    } finally {
+      setReviewsLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    if (id) {
+      loadReviews()
+    }
+  }, [id])
+
+  // Publier un avis dans PostgreSQL
+  const publishReview = async (event) => {
+    event.preventDefault()
+
+    setReviewError('')
+    setReviewSuccess('')
+
+    if (!reviewText.trim()) {
+      setReviewError('Veuillez écrire un commentaire.')
+      return
+    }
+
+    setPublishing(true)
+
+    try {
+      await directoryApi.post(
+        `/api/directory/professionals/${id}/reviews/`,
+        {
+          rating: Number(rating),
+          comment: reviewText.trim(),
+        }
+      )
+
+      setReviewText('')
+      setRating('5')
+      setReviewSuccess('Votre avis a été publié avec succès !')
+
+      await loadReviews()
+    } catch (err) {
+      console.error('Erreur publication avis :', err)
+
+      if (err.response?.status === 401) {
+        setReviewError('Vous devez vous connecter pour publier un avis.')
+      } else if (err.response?.status === 403) {
+        setReviewError(
+          'Seuls les clients peuvent publier un avis.'
+        )
+      } else if (err.response?.data) {
+        const data = err.response.data
+        const message =
+          data.detail ||
+          data.comment?.[0] ||
+          data.rating?.[0] ||
+          "Impossible de publier votre avis."
+
+        setReviewError(message)
+      } else {
+        setReviewError(
+          'Erreur de connexion au serveur. Réessayez.'
+        )
+      }
+    } finally {
+      setPublishing(false)
+    }
+  }
+
+  const formatPhone = (phone) => {
+    if (!phone) return 'Non renseigné'
+
+    const digits = String(phone).replace(/\D/g, '')
+
+    return digits.replace(/(\d{4})(?=\d)/g, '$1 ').trim()
+  }
+
+  const getWhatsappPhone = (phone) => {
+    if (!phone) return ''
+
+    let digits = String(phone).replace(/\D/g, '')
+
+    if (digits.startsWith('0')) {
+      digits = `213${digits.slice(1)}`
+    } else if (!digits.startsWith('213')) {
+      digits = `213${digits}`
+    }
+
+    return digits
+  }
+
+  if (loading) {
     return (
       <div className="professional-page">
         <Navbar />
         <div className="profile-not-found">
-          <h2>Professionnel introuvable</h2>
+          <h2>Chargement de la fiche professionnelle...</h2>
+        </div>
+        <Footer />
+      </div>
+    )
+  }
+
+  if (error || !professional) {
+    return (
+      <div className="professional-page">
+        <Navbar />
+        <div className="profile-not-found">
+          <h2>{error || 'Professionnel introuvable'}</h2>
           <button onClick={() => navigate('/recherche')}>
             Retour à la recherche
           </button>
@@ -179,28 +212,8 @@ function Professional() {
     )
   }
 
-  const publishReview = (event) => {
-    event.preventDefault()
-
-    if (!reviewText.trim()) return
-
-    const newReview = {
-      id: Date.now(),
-      rating: Number(rating),
-      comment: reviewText.trim(),
-    }
-
-    setReviews((previous) => [newReview, ...previous])
-    setReviewText('')
-    setRating('5')
-  }
-
-  const formattedPhone = professional.phone.replace(
-    /(\d{4})(\d{2})(\d{2})(\d{2})/,
-    '$1 $2 $3 $4'
-  )
-
-  const whatsappPhone = `213${professional.phone.slice(1)}`
+  const phone = professional.phone || ''
+  const whatsappPhone = getWhatsappPhone(phone)
 
   return (
     <div className="professional-page">
@@ -211,27 +224,28 @@ function Professional() {
 
           <div className="profile-header">
             <div className="profile-avatar">
-              {professional.initials}
+              {getInitials(professional.full_name)}
             </div>
 
             <div className="profile-heading">
               <div className="profile-name-line">
-                <h1>{professional.name}</h1>
+                <h1>{professional.full_name}</h1>
 
                 <span
                   className={`availability-badge ${
-                    !professional.available ? 'unavailable-badge' : ''
+                    !professional.availability ? 'unavailable-badge' : ''
                   }`}
                 >
                   <span className="availability-dot"></span>
-                  {professional.available
+                  {professional.availability
                     ? 'Se dit disponible'
                     : 'Se dit indisponible'}
                 </span>
               </div>
 
               <p className="profile-description">
-                {professional.description}
+                {professional.description ||
+                  'Aucune présentation renseignée.'}
               </p>
             </div>
 
@@ -247,54 +261,78 @@ function Professional() {
           <section className="profile-info">
             <div className="info-row">
               <span>Métier</span>
-              <strong>{professional.job}</strong>
+              <strong>{categoryName}</strong>
             </div>
 
             <div className="info-row">
               <span>Ville</span>
-              <strong>{professional.city}</strong>
+              <strong>{professional.city || 'Non renseignée'}</strong>
             </div>
 
             <div className="info-row">
-              <span>Budget</span>
+              <span>Budget minimum</span>
               <strong>
-                {professional.price.toLocaleString('fr-FR')} DA et plus
+                {professional.budget_min != null
+                  ? `${Number(professional.budget_min).toLocaleString('fr-FR')} DA`
+                  : 'Non renseigné'}
+              </strong>
+            </div>
+
+            <div className="info-row">
+              <span>Budget maximum</span>
+              <strong>
+                {professional.budget_max != null
+                  ? `${Number(professional.budget_max).toLocaleString('fr-FR')} DA`
+                  : 'Non renseigné'}
               </strong>
             </div>
 
             <div className="info-row">
               <span>Expérience</span>
-              <strong>{professional.experience} ans</strong>
+              <strong>
+                {professional.experience_years ?? 0} ans
+              </strong>
             </div>
 
             <div className="info-row">
               <span>Téléphone</span>
-              <strong>{formattedPhone}</strong>
+              <strong>{formatPhone(phone)}</strong>
             </div>
           </section>
 
           <div className="contact-buttons">
-            <a
-              href={`tel:${professional.phone}`}
-              className="contact-call"
-            >
-              <span>☎</span> Appeler
-            </a>
+            {phone ? (
+              <>
+                <a
+                  href={`tel:${phone}`}
+                  className="contact-call"
+                >
+                  <span>☎</span> Appeler
+                </a>
 
-            <a
-              href={`https://wa.me/${whatsappPhone}`}
-              target="_blank"
-              rel="noreferrer"
-              className="contact-whatsapp"
-            >
-              <span>◉</span> WhatsApp
-            </a>
+                <a
+                  href={`https://wa.me/${whatsappPhone}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="contact-whatsapp"
+                >
+                  <span>☘</span> WhatsApp
+                </a>
+              </>
+            ) : (
+              <p>
+                Ce professionnel n'a pas renseigné de numéro de téléphone.
+              </p>
+            )}
           </div>
 
+          {/* AVIS */}
           <section className="reviews-section">
             <h2>Avis</h2>
 
-            {reviews.length === 0 ? (
+            {reviewsLoading ? (
+              <p>Chargement des avis...</p>
+            ) : reviews.length === 0 ? (
               <p className="no-reviews">
                 Pas encore d'avis. Soyez le premier.
               </p>
@@ -306,13 +344,19 @@ function Professional() {
                       {'★'.repeat(review.rating)}
                       {'☆'.repeat(5 - review.rating)}
                     </div>
+
                     <p>{review.comment}</p>
                   </article>
                 ))}
               </div>
             )}
+
+            {reviewError && (
+              <p className="review-error">{reviewError}</p>
+            )}
           </section>
 
+          {/* FORMULAIRE DE PUBLICATION */}
           <section className="review-form-card">
             <h2>Laisser un avis</h2>
 
@@ -348,8 +392,20 @@ function Professional() {
                 </div>
               </div>
 
-              <button type="submit" className="publish-review">
-                Publier mon avis
+              {reviewError && (
+                <p className="review-error">{reviewError}</p>
+              )}
+
+              {reviewSuccess && (
+                <p className="review-success">{reviewSuccess}</p>
+              )}
+
+              <button
+                type="submit"
+                className="publish-review"
+                disabled={publishing}
+              >
+                {publishing ? 'Publication...' : 'Publier mon avis'}
               </button>
             </form>
           </section>

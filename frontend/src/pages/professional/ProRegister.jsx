@@ -1,8 +1,10 @@
 
+
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Navbar from '../../components/layout/Navbar'
 import Footer from '../../components/layout/Footer'
+import authApi from '../../services/authApi'
 
 function ProRegister() {
   const navigate = useNavigate()
@@ -10,23 +12,61 @@ function ProRegister() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
-  const handleSubmit = (e) => {
-  e.preventDefault()
+  const handleSubmit = async (e) => {
+    e.preventDefault()
 
-  const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/
+    const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/
 
-  if (!gmailRegex.test(email.trim())) {
-    alert('Veuillez saisir une adresse Gmail valide.')
-    return
+    if (!gmailRegex.test(email.trim())) {
+      alert('Veuillez saisir une adresse Gmail valide.')
+      return
+    }
+
+    if (password.length < 6) {
+      alert('Le mot de passe doit contenir au moins 6 caractères.')
+      return
+    }
+
+    try {
+      // Récupérer le cookie CSRF
+      await authApi.get('/api/auth/csrf/')
+
+      const csrfCookie = document.cookie
+        .split('; ')
+        .find((row) => row.startsWith('csrftoken='))
+        ?.split('=')[1]
+
+      // Envoyer les données au backend
+      await authApi.post(
+        '/api/auth/register/',
+        {
+          email: email.trim(),
+          password,
+          role: 'PROFESSIONAL',
+        },
+        {
+          headers: csrfCookie
+            ? { 'X-CSRFToken': decodeURIComponent(csrfCookie) }
+            : {},
+        }
+      )
+
+      alert('Compte créé avec succès !')
+      navigate('/pro/fiche')
+
+    } catch (error) {
+      console.error('Erreur inscription :', error)
+
+      const data = error.response?.data
+
+      alert(
+        data?.email?.[0] ||
+        data?.password?.[0] ||
+        data?.detail ||
+        "Erreur lors de la création du compte."
+      )
+    }
   }
-
-  if (password.length < 6) {
-    alert('Le mot de passe doit contenir au moins 6 caractères.')
-    return
-  }
-
-  navigate('/pro/fiche')
-}
 
   return (
     <div className="flex min-h-screen flex-col bg-white">
@@ -125,3 +165,4 @@ function ProRegister() {
 }
 
 export default ProRegister
+

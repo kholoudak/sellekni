@@ -1,91 +1,150 @@
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Navbar from '../../components/layout/Navbar'
 import Footer from '../../components/layout/Footer'
+import directoryApi from '../../services/directoryApi'
 
-const professionals = [
-  { id: 1, name: 'Karim Benali', initials: 'KB', job: 'Plomberie', city: 'Alger', experience: 12, price: 1500, available: true },
-  { id: 2, name: 'Yacine Merabet', initials: 'YM', job: 'Plomberie', city: 'Oran', experience: 8, price: 1200, available: false },
-  { id: 3, name: 'Samir Haddad', initials: 'SH', job: 'Électricité', city: 'Alger', experience: 16, price: 2000, available: true },
-  { id: 4, name: 'Nadia Cherif', initials: 'NC', job: 'Électricité', city: 'Constantine', experience: 5, price: 1800, available: true },
-  { id: 5, name: 'Amine Boudiaf', initials: 'AB', job: 'Mécanique', city: 'Blida', experience: 10, price: 2500, available: true },
-  { id: 6, name: 'Lilia Touati', initials: 'LT', job: 'Mécanique', city: 'Boumerdès', experience: 7, price: 3000, available: false },
-  { id: 7, name: 'Rachid Mansouri', initials: 'RM', job: 'Serrurerie', city: 'Alger', experience: 10, price: 2800, available: true },
-  { id: 8, name: 'Sofiane Kaci', initials: 'SK', job: 'Serrurerie', city: 'Annaba', experience: 6, price: 1500, available: true },
-  { id: 9, name: 'Meriem Slimani', initials: 'MS', job: 'Chauffage & clim', city: 'Sétif', experience: 11, price: 3000, available: false },
-  { id: 10, name: 'Walid Zerrouki', initials: 'WZ', job: 'Chauffage & clim', city: 'Tizi-Ouzou', experience: 13, price: 3500, available: true },
-  { id: 11, name: 'Anis Belkacem', initials: 'AB', job: 'Réparations générales', city: 'Béjaïa', experience: 9, price: 1900, available: true },
-  { id: 12, name: 'Houda Rahmani', initials: 'HR', job: 'Réparations générales', city: 'Blida', experience: 5, price: 1200, available: true },
-]
+const getResults = (data) => {
+  if (Array.isArray(data)) return data
+  if (Array.isArray(data?.results)) return data.results
+  return []
+}
 
-const categories = [
-  'Tous',
-  'Plomberie',
-  'Électricité',
-  'Mécanique',
-  'Serrurerie',
-  'Chauffage & clim',
-  'Réparations générales',
-]
+const normalize = (value) =>
+  String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
 
-const cities = [
-  'Toutes les villes',
-  'Alger',
-  'Boumerdès',
-  'Bordj Menaïel',
-  'Oran',
-  'Constantine',
-  'Blida',
-  'Annaba',
-  'Sétif',
-  'Tizi-Ouzou',
-  'Béjaïa',
-  'Tipaza',
-  'Tlemcen',
-  'Batna',
-  'Biskra',
-  'Chlef',
-  'Mostaganem',
-  'Djelfa',
-  'Médéa',
-  'Bouira',
-  'Skikda',
-  'Jijel',
-  'Mascara',
-  'Tiaret',
-  'Laghouat',
-  'Ghardaïa',
-  'Ouargla',
-  'Adrar',
-]
+const getCategoryName = (professional, categories) => {
+  if (professional.category_name) return professional.category_name
+  if (professional.category?.name) return professional.category.name
+
+  const category = categories.find(
+    (item) => String(item.id) === String(professional.category_id)
+  )
+
+  return category?.name || 'Métier non renseigné'
+}
+
+const getInitials = (name) => {
+  return String(name || 'P')
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('')
+}
 
 function Search() {
   const [searchParams] = useSearchParams()
 
-  const initialCategory = categories.includes(searchParams.get('category'))
-    ? searchParams.get('category')
-    : 'Tous'
-
-  const [selectedCategory, setSelectedCategory] = useState(initialCategory)
+  const [professionals, setProfessionals] = useState([])
+  const [categories, setCategories] = useState([])
+  const [selectedCategory, setSelectedCategory] = useState('Tous')
   const [selectedCity, setSelectedCity] = useState('Toutes les villes')
   const [maxBudget, setMaxBudget] = useState(10000)
   const [availableOnly, setAvailableOnly] = useState(false)
 
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const loadDirectory = async () => {
+      try {
+        setLoading(true)
+        setError('')
+
+        const [professionalsResponse, categoriesResponse] =
+          await Promise.all([
+            directoryApi.get('/api/directory/professionals/'),
+            directoryApi.get('/api/directory/categories/'),
+          ])
+
+        const professionalsData = getResults(professionalsResponse.data)
+        const categoriesData = getResults(categoriesResponse.data)
+
+        // Afficher uniquement les profils approuvés et actifs.
+        const publicProfessionals = professionalsData.filter(
+          (professional) =>
+            professional.status === 'APPROVED' &&
+            professional.is_active === true
+        )
+
+        setProfessionals(publicProfessionals)
+        setCategories(
+          categoriesData.filter((category) => category.is_active !== false)
+        )
+      } catch (err) {
+        console.error('Erreur chargement Directory:', err)
+        setError(
+          "Impossible de charger les professionnels. Vérifie que le service Directory fonctionne."
+        )
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadDirectory()
+  }, [])
+
+  const availableCategories = useMemo(() => {
+    const categoryNames = categories
+      .map((category) => category.name)
+      .filter(Boolean)
+
+    return ['Tous', ...new Set(categoryNames)]
+  }, [categories])
+
+  const cities = useMemo(() => {
+    const cityNames = professionals
+      .map((professional) => professional.city)
+      .filter(Boolean)
+
+    return [
+      'Toutes les villes',
+      ...new Set(cityNames.sort((a, b) => a.localeCompare(b, 'fr'))),
+    ]
+  }, [professionals])
+
+  useEffect(() => {
+    const requestedCategory = searchParams.get('category')
+
+    if (!requestedCategory) {
+      setSelectedCategory('Tous')
+      return
+    }
+
+    const matchingCategory = availableCategories.find(
+      (category) => normalize(category) === normalize(requestedCategory)
+    )
+
+    setSelectedCategory(matchingCategory || 'Tous')
+  }, [searchParams, availableCategories])
+
   const filteredProfessionals = useMemo(() => {
     return professionals.filter((professional) => {
+      const categoryName = getCategoryName(professional, categories)
+
       const matchesCategory =
         selectedCategory === 'Tous' ||
-        professional.job === selectedCategory
+        normalize(categoryName) === normalize(selectedCategory)
 
       const matchesCity =
         selectedCity === 'Toutes les villes' ||
         professional.city === selectedCity
 
-      const matchesBudget = professional.price <= maxBudget
+      // Le budget maximum du client doit couvrir le budget minimum du professionnel.
+      const minimumPrice = Number(professional.budget_min ?? 0)
+      const matchesBudget = minimumPrice <= maxBudget
 
-      const matchesAvailability =
-        !availableOnly || professional.available
+      const isAvailable =
+        professional.availability === true ||
+        professional.availability === 'true'
+
+      const matchesAvailability = !availableOnly || isAvailable
 
       return (
         matchesCategory &&
@@ -94,7 +153,21 @@ function Search() {
         matchesAvailability
       )
     })
-  }, [selectedCategory, selectedCity, maxBudget, availableOnly])
+  }, [
+    professionals,
+    categories,
+    selectedCategory,
+    selectedCity,
+    maxBudget,
+    availableOnly,
+  ])
+
+  const resetFilters = () => {
+    setSelectedCategory('Tous')
+    setSelectedCity('Toutes les villes')
+    setMaxBudget(10000)
+    setAvailableOnly(false)
+  }
 
   return (
     <div className="min-h-screen bg-white">
@@ -115,7 +188,7 @@ function Search() {
             </h2>
 
             <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-xl bg-[#F4F5F8] p-2">
-              {categories.map((category) => (
+              {availableCategories.map((category) => (
                 <button
                   key={category}
                   type="button"
@@ -202,12 +275,7 @@ function Search() {
 
             <button
               type="button"
-              onClick={() => {
-                setSelectedCategory('Tous')
-                setSelectedCity('Toutes les villes')
-                setMaxBudget(10000)
-                setAvailableOnly(false)
-              }}
+              onClick={resetFilters}
               className="mt-4 w-full rounded-xl border border-[#F47745]/30 py-2 text-xs font-semibold text-[#E66E3C] transition hover:bg-[#FFF3ED]"
             >
               Réinitialiser les filtres
@@ -215,77 +283,111 @@ function Search() {
           </aside>
 
           <section>
-            <p className="mb-4 text-xs text-[#71809A]">
-              <span className="font-bold text-[#172747]">
-                {filteredProfessionals.length}
-              </span>{' '}
-              professionnel{filteredProfessionals.length > 1 ? 's' : ''} trouvé
-              {filteredProfessionals.length > 1 ? 's' : ''}
-            </p>
+            {loading ? (
+              <p className="py-12 text-center text-sm text-[#71809A]">
+                Chargement des professionnels...
+              </p>
+            ) : error ? (
+              <div className="rounded-2xl border border-red-200 px-4 py-8 text-center">
+                <p className="text-sm font-semibold text-red-600">{error}</p>
+              </div>
+            ) : (
+              <>
+                <p className="mb-4 text-xs text-[#71809A]">
+                  <span className="font-bold text-[#172747]">
+                    {filteredProfessionals.length}
+                  </span>{' '}
+                  professionnel
+                  {filteredProfessionals.length > 1 ? 's' : ''} trouvé
+                  {filteredProfessionals.length > 1 ? 's' : ''}
+                </p>
 
-            <div className="space-y-2.5">
-              {filteredProfessionals.map((professional) => (
-                <article
-                  key={professional.id}
-                  className="flex min-h-[82px] items-center justify-between gap-3 rounded-2xl border border-[#E8EBF1] bg-white px-3 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F47745]/40 hover:shadow-md sm:px-4"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#102044] text-[11px] font-extrabold text-[#F47745] shadow-sm">
-                      {professional.initials}
-                    </div>
+                <div className="space-y-2.5">
+                  {filteredProfessionals.map((professional) => {
+                    const name =
+                      professional.full_name ||
+                      professional.name ||
+                      'Professionnel'
 
-                    <div className="min-w-0">
-                      <h2 className="truncate text-xs font-bold text-[#142342]">
-                        {professional.name}
-                      </h2>
+                    const categoryName = getCategoryName(
+                      professional,
+                      categories
+                    )
 
-                      <p className="mt-1 text-[10px] text-[#71809A]">
-                        {professional.job} · {professional.city} ·{' '}
-                        {professional.experience} ans d'expérience
+                    const experience =
+                      professional.experience_years ??
+                      professional.experience ??
+                      0
+
+                    const price = Number(professional.budget_min ?? 0)
+
+                    const isAvailable =
+                      professional.availability === true ||
+                      professional.availability === 'true'
+
+                    return (
+                      <Link
+                        key={professional.id}
+                        to={`/professionnel/${professional.id}`}
+                        aria-label={`Voir le profil de ${name}`}
+                        className="group flex min-h-[82px] items-center justify-between gap-3 rounded-2xl border border-[#E8EBF1] bg-white px-3 py-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F47745]/40 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#F47745]/40 sm:px-4"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#102044] text-[11px] font-extrabold text-[#F47745] shadow-sm">
+                            {getInitials(name)}
+                          </div>
+
+                          <div className="min-w-0">
+                            <h2 className="truncate text-xs font-bold text-[#142342]">
+                              {name}
+                            </h2>
+
+                            <p className="mt-1 text-[10px] text-[#71809A]">
+                              {categoryName} · {professional.city} ·{' '}
+                              {experience} ans d'expérience
+                            </p>
+
+                            <span
+                              className={`mt-1.5 inline-flex rounded-full px-2.5 py-1 text-[9px] font-semibold ${
+                                isAvailable
+                                  ? 'bg-[#E1F5E9] text-[#25804C]'
+                                  : 'bg-[#EEF0F4] text-[#7B8495]'
+                              }`}
+                            >
+                              {isAvailable
+                                ? '● Se dit disponible'
+                                : '● Se dit indisponible'}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex shrink-0 items-center gap-2">
+                          <span className="rounded-full bg-[#F4F5F7] px-2.5 py-2 text-[10px] font-bold text-[#26334E]">
+                            dès {price.toLocaleString('fr-FR')} DA
+                          </span>
+
+                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F4F5F7] text-lg font-bold text-[#26334E] transition group-hover:bg-[#F47745] group-hover:text-white">
+                            ›
+                          </span>
+                        </div>
+                      </Link>
+                    )
+                  })}
+
+                  {filteredProfessionals.length === 0 && (
+                    <div className="rounded-2xl border border-dashed border-[#DDE2EA] px-4 py-12 text-center">
+                      <p className="text-sm font-bold text-[#253452]">
+                        Aucun professionnel trouvé
                       </p>
 
-                      <span
-                        className={`mt-1.5 inline-flex rounded-full px-2.5 py-1 text-[9px] font-semibold ${
-                          professional.available
-                            ? 'bg-[#E1F5E9] text-[#25804C]'
-                            : 'bg-[#EEF0F4] text-[#7B8495]'
-                        }`}
-                      >
-                        {professional.available
-                          ? '● Se dit disponible'
-                          : '● Se dit indisponible'}
-                      </span>
+                      <p className="mt-2 text-xs text-[#8791A5]">
+                        Essaie de modifier tes filtres.
+                      </p>
                     </div>
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span className="rounded-full bg-[#F4F5F7] px-2.5 py-2 text-[10px] font-bold text-[#26334E]">
-                      dès {professional.price.toLocaleString('fr-FR')} DA
-                    </span>
-
-                    <Link
-                      to={`/professionnel/${professional.id}`}
-                      aria-label={`Voir le profil de ${professional.name}`}
-                      className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F4F5F7] text-lg font-bold text-[#26334E] transition hover:bg-[#F47745] hover:text-white"
-                    >
-                      ›
-                    </Link>
-                  </div>
-                </article>
-              ))}
-
-              {filteredProfessionals.length === 0 && (
-                <div className="rounded-2xl border border-dashed border-[#DDE2EA] px-4 py-12 text-center">
-                  <p className="text-sm font-bold text-[#253452]">
-                    Aucun professionnel trouvé
-                  </p>
-
-                  <p className="mt-2 text-xs text-[#8791A5]">
-                    Essaie de modifier tes filtres.
-                  </p>
+                  )}
                 </div>
-              )}
-            </div>
+              </>
+            )}
           </section>
         </div>
       </main>

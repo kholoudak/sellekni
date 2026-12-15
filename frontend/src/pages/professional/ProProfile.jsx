@@ -1,6 +1,8 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import profileApi from "../../services/profileApi";
+import directoryApi from "../../services/directoryApi";
 
 const wilayas = [
   "01 - Adrar",
@@ -78,6 +80,7 @@ function ProProfile() {
   const navigate = useNavigate();
 
   const [showSuccess, setShowSuccess] = useState(false);
+  const [categories, setCategories] = useState([]);
 
   const [form, setForm] = useState({
     nom: "",
@@ -91,6 +94,26 @@ function ProProfile() {
     disponible: false,
   });
 
+  // Récupérer les catégories depuis Directory
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const response = await directoryApi.get(
+          "/api/directory/categories/"
+        );
+
+        setCategories(
+          response.data.filter((category) => category.is_active)
+        );
+      } catch (error) {
+        console.error("Erreur récupération catégories :", error);
+        alert("Impossible de récupérer les métiers.");
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
   // Gérer les changements dans les champs
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -101,8 +124,8 @@ function ProProfile() {
     }));
   };
 
-  // Envoyer la fiche
-  const handleSubmit = (e) => {
+  // Envoyer la fiche au backend
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (Number(form.budgetMax) < Number(form.budgetMin)) {
@@ -110,9 +133,53 @@ function ProProfile() {
       return;
     }
 
-    console.log("Fiche professionnelle :", form);
+    // Retrouver l'UUID de la catégorie sélectionnée
+    const selectedCategory = categories.find(
+      (category) => category.name === form.metier
+    );
 
-    setShowSuccess(true);
+    if (!selectedCategory) {
+      alert("Veuillez choisir un métier valide.");
+      return;
+    }
+
+    const profileData = {
+      full_name: form.nom.trim(),
+      category_id: selectedCategory.id,
+      city: form.ville,
+      budget_min: Number(form.budgetMin),
+      budget_max: Number(form.budgetMax),
+      experience_years: Number(form.experience),
+      phone: form.telephone,
+      description: form.presentation,
+      availability: form.disponible,
+    };
+
+    try {
+      await profileApi.post(
+        "/api/professionals/",
+        profileData
+      );
+
+      setShowSuccess(true);
+
+    } catch (error) {
+      console.error("Erreur création fiche :", error);
+
+      const data = error.response?.data;
+
+      const message =
+        data?.detail ||
+        data?.non_field_errors?.[0] ||
+        Object.entries(data || {})
+          .map(([field, errors]) =>
+            `${field}: ${Array.isArray(errors) ? errors.join(", ") : errors}`
+          )
+          .join("\n") ||
+        "Erreur lors de l'enregistrement de votre fiche.";
+
+      alert(message);
+    }
   };
 
   return (
@@ -178,12 +245,12 @@ function ProProfile() {
               className="w-full border border-[#E1E6F2] rounded-lg p-3 bg-white outline-none focus:border-[#FB8744]"
             >
               <option value="">Choisir un métier</option>
-              <option value="Plomberie">Plomberie</option>
-              <option value="Électricité">Électricité</option>
-              <option value="Mécanique">Mécanique</option>
-              <option value="Serrurerie">Serrurerie</option>
-              <option value="Chauffage & clim">Chauffage & clim</option>
-              <option value="Réparations générales">Réparations générales</option>
+
+              {categories.map((category) => (
+                <option key={category.id} value={category.name}>
+                  {category.name}
+                </option>
+              ))}
             </select>
           </div>
 
