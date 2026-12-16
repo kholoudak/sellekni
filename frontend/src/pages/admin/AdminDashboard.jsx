@@ -27,9 +27,7 @@ function AdminDashboard() {
   const [editingCategory, setEditingCategory] = useState(null)
   const [editedName, setEditedName] = useState('')
 
-  // =====================================
   // CHARGEMENT DES DONNÉES
-  // =====================================
 
   const loadData = async () => {
     setLoading(true)
@@ -61,9 +59,7 @@ function AdminDashboard() {
     loadData()
   }, [])
 
-  // =====================================
   // DONNÉES ASSOCIÉES
-  // =====================================
 
   const getRequest = (professionalId) =>
     requests.find(
@@ -83,9 +79,7 @@ function AdminDashboard() {
     )
   })
 
-  // =====================================
   // APPROUVER UNE FICHE
-  // =====================================
 
   const approveProfessional = async (professional) => {
     const request = getRequest(professional.id)
@@ -119,9 +113,7 @@ function AdminDashboard() {
     }
   }
 
-  // =====================================
   // REFUSER UNE FICHE
-  // =====================================
 
   const rejectProfessional = async (professional) => {
     const request = getRequest(professional.id)
@@ -162,9 +154,7 @@ function AdminDashboard() {
     }
   }
 
-  // =====================================
   // ACTIVER / DÉSACTIVER
-  // =====================================
 
   const toggleActive = async (professional) => {
     const action = professional.is_active ? 'désactiver' : 'réactiver'
@@ -194,9 +184,7 @@ function AdminDashboard() {
     }
   }
 
-  // =====================================
   // CATÉGORIES : AJOUTER
-  // =====================================
 
   const addCategory = async (e) => {
     e.preventDefault()
@@ -220,7 +208,7 @@ function AdminDashboard() {
     }
 
     try {
-      await directoryApi.post('/api/directory/categories/', {
+      await adminDirectoryApi.post('/api/directory/categories/', {
         name,
         description: '',
       })
@@ -238,9 +226,7 @@ function AdminDashboard() {
     }
   }
 
-  // =====================================
   // CATÉGORIES : RENOMMER
-  // =====================================
 
   const renameCategory = async (category) => {
     const name = editedName.trim()
@@ -264,7 +250,7 @@ function AdminDashboard() {
     }
 
     try {
-      await directoryApi.patch(
+      await adminDirectoryApi.patch(
         `/api/directory/categories/${category.id}/`,
         { name }
       )
@@ -283,9 +269,7 @@ function AdminDashboard() {
     }
   }
 
-  // =====================================
   // CATÉGORIES : SUPPRIMER
-  // =====================================
 
   const deleteCategory = async (category) => {
     if (!window.confirm(
@@ -293,7 +277,7 @@ function AdminDashboard() {
     )) return
 
     try {
-      await directoryApi.delete(
+      await adminDirectoryApi.delete(
         `/api/directory/categories/${category.id}/`
       )
 
@@ -309,9 +293,7 @@ function AdminDashboard() {
     }
   }
 
-  // =====================================
   // DÉCONNEXION
-  // =====================================
 
   const logout = () => {
     navigate('/admin')
@@ -332,9 +314,7 @@ function AdminDashboard() {
     },
   ]
 
-  // =====================================
   // AFFICHAGE
-  // =====================================
 
   return (
     <div className="flex min-h-screen flex-col bg-white">

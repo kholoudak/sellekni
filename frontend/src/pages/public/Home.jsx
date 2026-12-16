@@ -1,8 +1,10 @@
 
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Navbar from '../../components/layout/Navbar'
 import Footer from '../../components/layout/Footer'
 import StepCard from '../../components/common/StepCard'
+import directoryApi from '../../services/directoryApi'
 import heroMap from '../../assets/hero-map.png'
 
 // Icônes des métiers
@@ -75,19 +77,46 @@ function CategoryIcon({ type }) {
       )
 
     default:
-      return null
+      return (
+        <svg {...common}>
+          <circle cx="24" cy="24" r="13" />
+          <path d="M24 16v16M16 24h16" />
+          <circle cx="24" cy="24" r="3" fill="#FF8248" />
+        </svg>
+      )
   }
 }
 
-// Carte métier cliquable
-function CategoryCard({ type, title, description, wide = false }) {
+// Normaliser les noms
+function normalizeName(name) {
+  return String(name || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+}
+
+// Associer le nom backend à son icône
+function getCategoryType(name) {
+  const value = normalizeName(name)
+
+  if (value.includes('plomb')) return 'plomberie'
+  if (value.includes('electric')) return 'electricite'
+  if (value.includes('mecan')) return 'mecanique'
+  if (value.includes('serrur')) return 'serrurerie'
+  if (value.includes('chauff') || value.includes('clim')) return 'chauffage'
+  if (value.includes('repar')) return 'reparations'
+
+  return 'default'
+}
+
+// Carte métier
+function CategoryCard({ category, wide = false }) {
   return (
     <Link
-      to={`/recherche?category=${encodeURIComponent(title)}`}
+      to={`/recherche?category=${encodeURIComponent(category.name)}`}
       className={`group flex cursor-pointer rounded-2xl border border-[#E5EAF2] bg-white p-2 transition-all duration-200 ease-in-out hover:-translate-y-1 hover:border-[#FF8248] hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF8248] focus-visible:ring-offset-2 ${
-        wide
-          ? 'flex-row items-center gap-3 sm:col-span-2'
-          : 'flex-col gap-2'
+        wide ? 'flex-row items-center gap-3' : 'flex-col gap-2'
       }`}
     >
       <div
@@ -96,16 +125,18 @@ function CategoryCard({ type, title, description, wide = false }) {
         }`}
       >
         <div className="transition-transform duration-200 group-hover:scale-110">
-          <CategoryIcon type={type} />
+          <CategoryIcon type={getCategoryType(category.name)} />
         </div>
       </div>
 
       <div className="px-1 pb-1">
         <h3 className="text-xs font-bold leading-tight text-[#0D1B3A] underline transition-colors group-hover:text-[#FF8248]">
-          {title}
+          {category.name}
         </h3>
+
         <p className="mt-1 text-[9px] leading-3 text-[#68738A]">
-          {description}
+          {category.description ||
+            `Trouver un professionnel en ${category.name.toLowerCase()}.`}
         </p>
       </div>
     </Link>
@@ -113,6 +144,61 @@ function CategoryCard({ type, title, description, wide = false }) {
 }
 
 function Home() {
+  const [categories, setCategories] = useState([])
+  const [loadingCategories, setLoadingCategories] = useState(true)
+  const [categoryError, setCategoryError] = useState(false)
+
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        const response = await directoryApi.get('/api/directory/categories/')
+
+        const data = Array.isArray(response.data)
+          ? response.data
+          : response.data?.results || []
+
+        const activeCategories = data.filter(
+          (category) => category.is_active === true
+        )
+
+        // Ordre souhaité sur la page d'accueil
+        const desiredOrder = [
+          'plomb',
+          'electric',
+          'mecan',
+          'chauff',
+          'serrur',
+          'repar',
+        ]
+
+        const orderedCategories = [...activeCategories].sort((a, b) => {
+          const nameA = normalizeName(a.name)
+          const nameB = normalizeName(b.name)
+
+          const indexA = desiredOrder.findIndex((key) =>
+            nameA.includes(key)
+          )
+
+          const indexB = desiredOrder.findIndex((key) =>
+            nameB.includes(key)
+          )
+
+          return (indexA === -1 ? 999 : indexA) -
+                 (indexB === -1 ? 999 : indexB)
+        })
+
+        setCategories(orderedCategories.slice(0, 6))
+      } catch (error) {
+        console.error('Erreur chargement catégories:', error)
+        setCategoryError(true)
+      } finally {
+        setLoadingCategories(false)
+      }
+    }
+
+    loadCategories()
+  }, [])
+
   return (
     <div className="min-h-screen bg-white">
       <Navbar />
@@ -182,45 +268,35 @@ function Home() {
             Quel métier vous faut-il ?
           </h2>
 
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
-            <CategoryCard
-              type="plomberie"
-              title="Plomberie"
-              description="Fuites, canalisations bouchées, chauffe-eau."
-              wide
-            />
+          {loadingCategories ? (
+            <p className="py-6 text-center text-sm text-[#68738A]">
+              Chargement des métiers...
+            </p>
+          ) : categoryError ? (
+            <p className="py-6 text-center text-sm text-red-500">
+              Impossible de charger les métiers. Réessaie plus tard.
+            </p>
+          ) : categories.length === 0 ? (
+            <p className="py-6 text-center text-sm text-[#68738A]">
+              Aucun métier disponible pour le moment.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+              {categories.map((category, index) => {
+                // Première et dernière cartes grandes
+                const wide = index === 0 || index === 5
 
-            <CategoryCard
-              type="electricite"
-              title="Électricité"
-              description="Pannes, court-circuits, tableaux électriques."
-            />
-
-            <CategoryCard
-              type="mecanique"
-              title="Mécanique"
-              description="Panne de voiture, batterie, freins."
-            />
-
-            <CategoryCard
-              type="serrurerie"
-              title="Serrurerie"
-              description="Porte claquée, clé perdue, serrure bloquée."
-            />
-
-            <CategoryCard
-              type="chauffage"
-              title="Chauffage & clim"
-              description="Chaudière en panne, climatiseur, entretien."
-            />
-
-            <CategoryCard
-              type="reparations"
-              title="Réparations générales"
-              description="Petits travaux, montage, bricolage."
-              wide
-            />
-          </div>
+                return (
+                  <div
+                    key={category.id}
+                    className={wide ? 'sm:col-span-2' : ''}
+                  >
+                    <CategoryCard category={category} wide={wide} />
+                  </div>
+                )
+              })}
+            </div>
+          )}
 
           {/* ESPACE PROFESSIONNEL */}
           <div className="relative mt-6 flex flex-col items-start justify-between gap-4 overflow-hidden rounded-2xl bg-[#FF8248] px-5 py-5 sm:flex-row sm:items-center">
