@@ -1,0 +1,387 @@
+
+.professional-page {
+  min-height: 100vh;
+  background: #F5F5F5;
+}
+
+.profile-container {
+  width: 100%;
+  padding: 45px 20px 60px;
+}
+
+.profile-card {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 30px;
+  background: #FFFFFF;
+  border: 1px solid #DFE5F0;
+  border-radius: 20px;
+  box-shadow: 0 5px 25px rgba(13, 27, 62, 0.05);
+}
+
+/* En-tête */
+.profile-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  position: relative;
+  padding-bottom: 25px;
+}
+
+.profile-avatar {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0D1B3E;
+  color: #FF8745;
+  border-radius: 14px;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.profile-heading {
+  flex: 1;
+  min-width: 0;
+  padding-right: 20px;
+}
+
+.profile-name-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.profile-name-line h1 {
+  margin: 0;
+  color: #0D1B3E;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.availability-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #E8F5ED;
+  color: #218653;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.availability-dot {
+  width: 7px;
+  height: 7px;
+  background: #218653;
+  border-radius: 50%;
+}
+
+.profile-description {
+  margin: 10px 0 0;
+  color: #68738A;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.close-profile {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: #F1F2F4;
+  color: #0D1B3E;
+  font-size: 23px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.close-profile:hover {
+  background: #DFE5F0;
+}
+
+/* Informations */
+.profile-info {
+  padding: 18px 22px;
+  background: #F1F2F4;
+  border-radius: 14px;
+}
+
+.info-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  padding: 11px 0;
+  border-bottom: 1px solid #DFE5F0;
+  font-size: 13px;
+}
+
+.info-row:last-child {
+  border-bottom: none;
+}
+
+.info-row span {
+  color: #68738A;
+}
+
+.info-row strong {
+  color: #0D1B3E;
+  font-weight: 700;
+}
+
+/* Contact */
+.contact-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 22px 0 25px;
+}
+
+.contact-buttons a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.contact-buttons a:hover {
+  transform: translateY(-2px);
+  opacity: 0.9;
+}
+
+.contact-call {
+  background: #FF8745;
+  color: #111111;
+}
+
+.contact-whatsapp {
+  background: #0D1B3E;
+  color: #FFFFFF;
+}
+
+/* Avis */
+.reviews-section {
+  margin-bottom: 15px;
+}
+
+.reviews-section h2 {
+  margin: 0 0 5px;
+  color: #0D1B3E;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.no-reviews {
+  margin: 0;
+  padding: 0;
+  color: #68738A;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.review-item {
+  padding: 12px 15px;
+  background: #F1F2F4;
+  border-radius: 10px;
+}
+
+.review-stars {
+  margin-bottom: 5px;
+  color: #FF8745;
+  letter-spacing: 2px;
+}
+
+.review-item p {
+  margin: 0;
+  color: #0D1B3E;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* Formulaire d'avis */
+.review-form-card {
+  padding: 18px 20px;
+  background: #F1F2F4;
+  border-radius: 14px;
+}
+
+.review-form-card h2 {
+  margin: 0 0 12px;
+  color: #0D1B3E;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.review-form-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.review-input-row {
+  display: grid;
+  grid-template-columns: 75px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.rating-field,
+.review-text-field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.review-form-card label {
+  margin-top: 5px;
+  color: #68738A;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.review-form-card select,
+.review-form-card textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #DFE5F0;
+  border-radius: 9px;
+  outline: none;
+  background: #FFFFFF;
+  color: #0D1B3E;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.rating-field select {
+  height: 42px;
+  text-align: center;
+  padding: 8px;
+}
+
+.review-text-field textarea {
+  min-height: 42px;
+  height: 42px;
+  resize: vertical;
+}
+
+.review-form-card select:focus,
+.review-form-card textarea:focus {
+  border-color: #0D1B3E;
+}
+
+.publish-review {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border: none;
+  border-radius: 9px;
+  background: #0D1B3E;
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.publish-review:hover {
+  opacity: 0.9;
+}
+
+/* Profil introuvable */
+.profile-not-found {
+  max-width: 760px;
+  margin: 60px auto;
+  padding: 30px;
+  text-align: center;
+}
+
+.profile-not-found button {
+  margin-top: 15px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 9px;
+  background: #0D1B3E;
+  color: white;
+  cursor: pointer;
+}
+
+/* Responsive mobile */
+@media (max-width: 600px) {
+  .profile-container {
+    padding: 22px 12px 35px;
+  }
+
+  .profile-card {
+    padding: 19px 15px;
+    border-radius: 15px;
+  }
+
+  .profile-header {
+    gap: 12px;
+  }
+
+  .profile-avatar {
+    width: 54px;
+    height: 54px;
+    font-size: 19px;
+  }
+
+  .profile-name-line {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .profile-name-line h1 {
+    font-size: 18px;
+  }
+
+  .profile-description {
+    font-size: 12px;
+  }
+
+  .profile-info {
+    padding: 12px 14px;
+  }
+
+  .info-row {
+    grid-template-columns: 1fr 1fr;
+    font-size: 12px;
+  }
+
+  .contact-buttons {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .review-form-card {
+    padding: 16px;
+  }
+
+  .review-input-row {
+    grid-template-columns: 65px 1fr;
+    gap: 10px;
+  }
+}
